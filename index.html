@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anna University Smart Subject-Code Finder</title>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .glass-card {
+      backdrop-filter: blur(8px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-blue-200 dark:selection:bg-blue-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 text-sm font-medium shadow-xl border border-slate-700 dark:border-slate-300 flex items-center gap-2.5 animate-fade-in">
+    <svg id="toastIcon" class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Copied to clipboard</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 glass-card">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">
+            AU Smart Subject-Code Finder
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Prepared for Professor Gokul • Tamil Nadu University Archive
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          100% Free • No Paywalls
+        </span>
+        <button id="themeToggle" type="button" aria-label="Toggle dark mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Search & Filter Control Panel -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5">
+      <div class="space-y-1">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Find Question Papers & Lecture Notes in One Click
+        </h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          Enter any subject code or name to fetch results directly from free Tamil Nadu academic repositories.
+        </p>
+      </div>
+
+      <!-- Primary Subject Input -->
+      <div class="space-y-2.5">
+        <label for="subjectInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Subject Code or Subject Name
+        </label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="subjectInput"
+              type="text"
+              placeholder="e.g., CS3551, CCS334, Distributed Computing..."
+              class="w-full pl-11 pr-10 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base font-medium transition-all"
+              autocomplete="off"
+            />
+            <button id="clearInputBtn" type="button" title="Clear input" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <button
+            id="searchAllPdfBtn"
+            type="button"
+            class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Search All PDFs
+          </button>
+        </div>
+
+        <!-- Quick-fill Example Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs font-medium text-slate-400 dark:text-slate-500">Quick fill:</span>
+          <button type="button" data-code="CS3551" class="quick-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 dark:bg-slate-800 dark:hover:bg-blue-950/60 dark:text-slate-300 dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 transition-colors">CS3551</button>
+          <button type="button" data-code="CCS334" class="quick-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 dark:bg-slate-800 dark:hover:bg-blue-950/60 dark:text-slate-300 dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 transition-colors">CCS334</button>
+          <button type="button" data-code="CS3591" class="quick-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 dark:bg-slate-800 dark:hover:bg-blue-950/60 dark:text-slate-300 dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 transition-colors">CS3591</button>
+          <button type="button" data-code="IT3501" class="quick-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 dark:bg-slate-800 dark:hover:bg-blue-950/60 dark:text-slate-300 dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 transition-colors">IT3501</button>
+          <button type="button" data-code="CCS335" class="quick-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 dark:bg-slate-800 dark:hover:bg-blue-950/60 dark:text-slate-300 dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 transition-colors">CCS335</button>
+          <button type="button" data-code="CCS374" class="quick-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 dark:bg-slate-800 dark:hover:bg-blue-950/60 dark:text-slate-300 dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 transition-colors">CCS374</button>
+        </div>
+      </div>
+
+      <!-- Filters Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <!-- Regulation Pills -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Regulation
+          </label>
+          <div id="regulationGroup" class="flex flex-wrap gap-1.5">
+            <button type="button" data-reg="2025" class="reg-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400">2025</button>
+            <button type="button" data-reg="2021" class="reg-pill active px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-blue-600 border-blue-600 text-white shadow-sm">2021</button>
+            <button type="button" data-reg="2017" class="reg-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400">2017</button>
+            <button type="button" data-reg="All" class="reg-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400">All</button>
+          </div>
+        </div>
+
+        <!-- University Selector -->
+        <div class="space-y-2">
+          <label for="universitySelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            University
+          </label>
+          <select id="universitySelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="Anna University" selected>Anna University</option>
+            <option value="Bharathiar University">Bharathiar University</option>
+            <option value="Bharathidasan University">Bharathidasan University</option>
+            <option value="Madurai Kamaraj University">Madurai Kamaraj University</option>
+            <option value="Periyar University">Periyar University</option>
+            <option value="Manonmaniam Sundaranar University">Manonmaniam Sundaranar University</option>
+          </select>
+        </div>
+
+        <!-- Resource Type Selector -->
+        <div class="space-y-2">
+          <label for="resourceSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Resource Type
+          </label>
+          <select id="resourceSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="All" selected>All Resources</option>
+            <option value="Question Papers">Question Papers (PYQ)</option>
+            <option value="Lecture Notes">Lecture Notes</option>
+            <option value="Important Questions">Important Questions / 2-Marks</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Live Query Preview Bar -->
+      <div class="rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live Google Query Preview</span>
+          </div>
+          <code id="queryPreview" class="block text-xs sm:text-sm text-blue-300 font-mono break-all leading-relaxed">
+            "Anna University" "Regulation 2021" (site:enggtree.com OR site:brainkart.com OR site:annaunivpapers.in) filetype:pdf
+          </code>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="copyQueryBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copy Query
+          </button>
+          <button id="openTop3Btn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            Open Top 3
+          </button>
+        </div>
+      </div>
+
+      <p id="popupTip" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Tip: Click <strong>Search All PDFs</strong> or any site card to display results right below—no Google redirect needed.
+      </p>
+    </section>
+
+    <!-- Live In-App Search Results -->
+    <section id="resultsSection" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Live Results</h3>
+          <span id="resultsCount" class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-semibold"></span>
+        </div>
+        <button id="openGoogleFallbackBtn" type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
+          Open in Google instead →
+        </button>
+      </div>
+      <div id="resultsList" class="grid gap-3"></div>
+    </section>
+
+    <!-- Targeted Repository Cards -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Direct Repository Filters
+        </h3>
+        <span class="text-xs text-slate-400 dark:text-slate-500">Filters live results inside this page</span>
+      </div>
+
+      <div id="siteCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Recent Searches Section -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Recent Searches</h3>
+        </div>
+        <button id="clearHistoryBtn" type="button" class="text-xs font-medium text-slate-400 hover:text-rose-500 transition-colors hidden">
+          Clear History
+        </button>
+      </div>
+      <div id="recentSearchesList" class="flex flex-wrap gap-2">
+        <p class="text-xs text-slate-400 dark:text-slate-500 italic">No recent searches yet. Click any repository or "Search All PDFs" to save lookups here.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-xs text-slate-400 dark:text-slate-500">
+    Built for Professor Gokul • Zero tracking, zero trial walls, live API-backed search.
+  </footer>
+
+  <script>
+    (function () {
+      const REPOSITORIES = [
+        {
+          id: 'enggtree',
+          name: 'EnggTree',
+          domain: 'enggtree.com',
+          badge: 'Reg 2021 / 2025',
+          badgeColor: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+          desc: 'Updated previous-year question papers, unit-wise lecture notes, and two-mark banks.',
+          siteFilter: 'site:enggtree.com',
+          topThree: true
+        },
+        {
+          id: 'brainkart',
+          name: 'BrainKart',
+          domain: 'brainkart.com',
+          badge: 'Unit Notes & PYQ',
+          badgeColor: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+          desc: 'Structured syllabus-wise notes, solved Q&As, and semester question papers.',
+          siteFilter: 'site:brainkart.com',
+          topThree: true
+        },
+        {
+          id: 'annaunivpapers',
+          name: 'AnnaUnivPapers',
+          domain: 'annaunivpapers.in',
+          badge: 'By Subject Code',
+          badgeColor: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+          desc: 'Dedicated Anna University archive organized by branch, semester, and subject code.',
+          siteFilter: 'site:annaunivpapers.in',
+          topThree: true
+        },
+        {
+          id: 'tnquestionbank',
+          name: 'TN Question Bank',
+          domain: 'tnquestionbank.com',
+          badge: 'All TN Universities',
+          badgeColor: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+          desc: 'Covers Anna University plus Bharathiar, Bharathidasan, MKU, Periyar & MSU.',
+          siteFilter: 'site:tnquestionbank.com',
+          topThree: false
+        },
+        {
+          id: 'aulibrary',
+          name: 'AU Official Library',
+          domain: 'library.annauniv.edu',
+          badge: 'Official Archive',
+          badgeColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+          desc: 'Official Anna University digital question bank and institutional resources.',
+          siteFilter: 'site:library.annauniv.edu',
+          topThree: false
+        },
+        {
+          id: 'directpdf',
+          name: 'Direct PDF Search',
+          domain: 'filetype:pdf',
+          badge: 'Web-Wide PDF',
+          badgeColor: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+          desc: 'Searches across all configured archives for downloadable study documents.',
+          siteFilter: 'filetype:pdf',
+          topThree: false
+        }
+      ];
+
+      const STORAGE_KEY_HISTORY = 'au_finder_recent_searches_v1';
+      const STORAGE_KEY_THEME = 'au_finder_theme_v1';
+      let selectedRegulation = '2021';
+
+      const subjectInput = document.getElementById('subjectInput');
+      const clearInputBtn = document.getElementById('clearInputBtn');
+      const universitySelect = document.getElementById('universitySelect');
+      const resourceSelect = document.getElementById('resourceSelect');
+      const queryPreview = document.getElementById('queryPreview');
+      const siteCardsGrid = document.getElementById('siteCardsGrid');
+      const searchAllPdfBtn = document.getElementById('searchAllPdfBtn');
+      const copyQueryBtn = document.getElementById('copyQueryBtn');
+      const openTop3Btn = document.getElementById('openTop3Btn');
+      const recentSearchesList = document.getElementById('recentSearchesList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const themeToggle = document.getElementById('themeToggle');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const resultsSection = document.getElementById('resultsSection');
+      const resultsList = document.getElementById('resultsList');
+      const resultsCount = document.getElementById('resultsCount');
+      const openGoogleFallbackBtn = document.getElementById('openGoogleFallbackBtn');
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function buildQuery(siteOverride = null) {
+        const subject = subjectInput.value.trim();
+        const university = universitySelect.value;
+        const resource = resourceSelect.value;
+        const parts = [];
+
+        if (subject) parts.push(`"${subject}"`);
+        if (university) parts.push(`"${university}"`);
+        if (selectedRegulation && selectedRegulation !== 'All') parts.push(`"Regulation ${selectedRegulation}"`);
+
+        if (resource === 'Question Papers') {
+          parts.push('("question paper" OR PYQ OR "Apr/May" OR "Nov/Dec")');
+        } else if (resource === 'Lecture Notes') {
+          parts.push('("lecture notes" OR notes OR syllabus)');
+        } else if (resource === 'Important Questions') {
+          parts.push('("important questions" OR "2 marks" OR "two mark")');
+        }
+
+        if (siteOverride) {
+          parts.push(siteOverride);
+        } else {
+          parts.push('(site:enggtree.com OR site:brainkart.com OR site:annaunivpapers.in) filetype:pdf');
+        }
+
+        return parts.join(' ');
+      }
+
+      function updatePreview() {
+        clearInputBtn.classList.toggle('hidden', subjectInput.value.trim().length === 0);
+        queryPreview.textContent = buildQuery();
+      }
+
+      function openGoogleSearch(query, saveTerm = true) {
+        const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+        if (saveTerm && subjectInput.value.trim()) {
+          saveRecentSearch(subjectInput.value.trim(), selectedRegulation, universitySelect.value);
+        }
+      }
+
+      async function runLiveSearch(domainOverride = null) {
+        const subject = subjectInput.value.trim();
+        if (!subject) {
+          showToast('Enter a subject code or name first');
+          subjectInput.focus();
+          return;
+        }
+
+        const uni = universitySelect.value;
+        const reg = selectedRegulation;
+        const fallbackQuery = buildQuery(domainOverride ? `site:${domainOverride}` : null);
+
+        resultsSection.classList.remove('hidden');
+        resultsCount.textContent = 'Searching...';
+        resultsList.innerHTML = '<div class="text-sm text-slate-500 dark:text-slate-400 py-4 text-center">Fetching notes & question papers...</div>';
+        openGoogleFallbackBtn.onclick = () => openGoogleSearch(fallbackQuery, false);
+
+        saveRecentSearch(subject, reg, uni);
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        try {
+          const params = new URLSearchParams({ q: subject, regulation: `Regulation ${reg}`, university: uni });
+          const res = await fetch(`/api/search?${params.toString()}`);
+          if (!res.ok) throw new Error('API error');
+          const items = await res.json();
+
+          const filtered = domainOverride
+            ? items.filter(item => item.url && item.url.includes(domainOverride))
+            : items;
+
+          if (!filtered.length) {
+            resultsCount.textContent = '0 found';
+            resultsList.innerHTML = '<div class="text-sm text-slate-500 dark:text-slate-400 py-4 text-center">No direct matches on this archive. Try "Search All PDFs" or click "Open in Google instead".</div>';
+            return;
+          }
+
+          resultsCount.textContent = `${filtered.length} found`;
+          resultsList.innerHTML = filtered.map(item => {
+            let host = '';
+            try { host = new URL(item.url).hostname.replace('www.', ''); } catch {}
+            return `
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+                 class="block p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-blue-400 dark:hover:border-blue-600 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all">
+                <div class="flex items-start justify-between gap-2 mb-1">
+                  <h4 class="font-semibold text-sm text-blue-700 dark:text-blue-400 leading-snug">${escapeHtml(item.title || 'Untitled')}</h4>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0">${escapeHtml(host)}</span>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(item.content || '')}</p>
+              </a>
+            `;
+          }).join('');
+        } catch (err) {
+          resultsCount.textContent = 'Error';
+          resultsList.innerHTML = '<div class="text-sm text-rose-500 py-4 text-center">Could not reach /api/search. Make sure api/search.js is deployed and TAVILY_API_KEY is set in Vercel.</div>';
+        }
+      }
+
+      function getHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      }
+
+      function saveRecentSearch(subject, reg, uni) {
+        let history = getHistory();
+        const entry = { subject, reg, uni, ts: Date.now() };
+        history = history.filter(item => !(item.subject.toLowerCase() === subject.toLowerCase() && item.reg === reg && item.uni === uni));
+        history.unshift(entry);
+        if (history.length > 8) history = history.slice(0, 8);
+        try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history)); } catch (e) {}
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const history = getHistory();
+        if (!history.length) {
+          clearHistoryBtn.classList.add('hidden');
+          recentSearchesList.innerHTML = '<p class="text-xs text-slate-400 dark:text-slate-500 italic">No recent searches yet. Click any repository or "Search All PDFs" to save lookups here.</p>';
+          return;
+        }
+        clearHistoryBtn.classList.remove('hidden');
+        recentSearchesList.innerHTML = '';
+        history.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-blue-950/60 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors';
+          btn.innerHTML = `<span class="font-bold text-blue-600 dark:text-blue-400">${escapeHtml(item.subject)}</span><span class="text-slate-400 dark:text-slate-500">• R${escapeHtml(item.reg)}</span>`;
+          btn.addEventListener('click', () => {
+            subjectInput.value = item.subject;
+            universitySelect.value = item.uni;
+            setRegulation(item.reg);
+            updatePreview();
+            showToast(`Loaded ${item.subject} (Reg ${item.reg})`);
+          });
+          recentSearchesList.appendChild(btn);
+        });
+      }
+
+      function renderSiteCards() {
+        siteCardsGrid.innerHTML = '';
+        REPOSITORIES.forEach(repo => {
+          const card = document.createElement('div');
+          card.className = 'group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4';
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">${repo.name}</h4>
+                  <p class="text-xs font-mono text-slate-400 dark:text-slate-500">${repo.domain}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${repo.badgeColor}">${repo.badge}</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${repo.desc}</p>
+            </div>
+            <button type="button" data-site="${repo.siteFilter}" class="launch-site-btn w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-blue-600 dark:bg-slate-800 dark:hover:bg-blue-600 text-slate-800 hover:text-white dark:text-slate-200 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+              Search ${repo.name}
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          `;
+          card.querySelector('.launch-site-btn').addEventListener('click', () => {
+            runLiveSearch(repo.domain === 'filetype:pdf' ? null : repo.domain);
+          });
+          siteCardsGrid.appendChild(card);
+        });
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        sunIcon.classList.toggle('hidden', !isDark);
+        moonIcon.classList.toggle('hidden', isDark);
+        try { localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_KEY_THEME); } catch (e) {}
+        applyTheme(saved === 'dark');
+      }
+
+      function setRegulation(reg) {
+        selectedRegulation = reg;
+        document.querySelectorAll('.reg-pill').forEach(pill => {
+          const isActive = pill.dataset.reg === reg;
+          pill.className = isActive
+            ? 'reg-pill active px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-blue-600 border-blue-600 text-white shadow-sm'
+            : 'reg-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400';
+        });
+        updatePreview();
+      }
+
+      subjectInput.addEventListener('input', updatePreview);
+      subjectInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') runLiveSearch();
+      });
+
+      clearInputBtn.addEventListener('click', () => {
+        subjectInput.value = '';
+        subjectInput.focus();
+        updatePreview();
+      });
+
+      universitySelect.addEventListener('change', updatePreview);
+      resourceSelect.addEventListener('change', updatePreview);
+
+      document.querySelectorAll('.reg-pill').forEach(pill => {
+        pill.addEventListener('click', () => setRegulation(pill.dataset.reg));
+      });
+
+      document.querySelectorAll('.quick-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          subjectInput.value = chip.dataset.code;
+          updatePreview();
+          subjectInput.focus();
+        });
+      });
+
+      searchAllPdfBtn.addEventListener('click', () => runLiveSearch());
+
+      openTop3Btn.addEventListener('click', () => {
+        const topSites = REPOSITORIES.filter(r => r.topThree);
+        topSites.forEach((repo, idx) => {
+          setTimeout(() => {
+            openGoogleSearch(buildQuery(repo.siteFilter), idx === 0);
+          }, idx * 120);
+        });
+        showToast('Launching EnggTree, BrainKart & AnnaUnivPapers...');
+      });
+
+      copyQueryBtn.addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = queryPreview.textContent;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Google query copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy query');
+        }
+        document.body.removeChild(temp);
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+        renderHistory();
+        showToast('Recent search history cleared');
+      });
+
+      themeToggle.addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      initTheme();
+      renderSiteCards();
+      renderHistory();
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>
